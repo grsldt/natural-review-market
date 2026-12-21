@@ -11,9 +11,9 @@ export type ReviewKind = "customer" | "factory" | "haul";
 export type Review = { name: string; path: string; url: string; kind: ReviewKind; video: boolean; createdAt: string | null; shared: boolean };
 
 export const REVIEW_KINDS: { kind: ReviewKind; title: string; blurb: string }[] = [
-  { kind: "customer", title: "Received by customers", blurb: "Photos and messages customers sent us after their parcel arrived." },
-  { kind: "haul", title: "Customer hauls", blurb: "Customers sharing their unboxing and the items they received." },
   { kind: "factory", title: "From our factory", blurb: "Photos and videos taken by our team at the factory and warehouse before shipping." },
+  { kind: "haul", title: "Customer hauls", blurb: "Customers sharing their unboxing and the items they received." },
+  { kind: "customer", title: "Received by customers", blurb: "Photos and messages customers sent us after their parcel arrived." },
 ];
 
 export function reviewFolder(kind: ReviewKind): string {

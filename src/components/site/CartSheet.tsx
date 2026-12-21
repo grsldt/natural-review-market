@@ -4,12 +4,15 @@ import { useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { catalogQuery, priceText, thumbUrl } from "@/lib/catalog";
 import { whatsappUrl } from "@/lib/brand";
+import { cartSubtotalUsd, offerLabel, qualifiesForShipping, type Offer } from "@/lib/offers";
 
-export function CartButton() {
+export function CartButton({ offers = [] }: { offers?: Offer[] }) {
   const cart = useCart();
   const [open, setOpen] = useState(false);
   const { data } = useQuery({ ...catalogQuery(), enabled: open });
   const byId = new Map((data?.products ?? []).map((p) => [p.id, p]));
+  const subtotalUsd = cartSubtotalUsd(cart.items, byId);
+  const activeOffers = offers.filter((offer) => offer.active);
 
   const checkout = () => {
     const lines = ["Hi ONIKAZE,", "", "I'd like to order:"];
@@ -17,6 +20,8 @@ export function CartButton() {
       const p = byId.get(it.id);
       lines.push(`• ${it.qty}x ${p?.title ?? it.id}${it.size ? ` / size ${it.size}` : ""}${it.color ? ` / ${it.color}` : ""}${p ? ` – ${priceText(p)}` : ""}`);
     });
+    const shipping = activeOffers.find((offer) => qualifiesForShipping(offer, subtotalUsd));
+    if (shipping) lines.push("", `Shipping offer: ${offerLabel(shipping)}`);
     lines.push("", "Thanks!");
     window.open(whatsappUrl(lines.join("\n")), "_blank", "noopener");
   };
@@ -58,6 +63,11 @@ export function CartButton() {
               })}
             </div>
             <div className="space-y-2 border-t border-border p-5">
+              {activeOffers.map((offer) => <div key={offer.id} className="rounded-md border border-border p-3 text-sm">
+                <p className="font-semibold">{offerLabel(offer)}</p>
+                {offer.description && <p className="mt-1 break-words text-xs text-muted-foreground">{offer.description}</p>}
+                {offer.type === "free_shipping" && <p className="mt-1 text-xs text-muted-foreground">{qualifiesForShipping(offer, subtotalUsd) ? "Your order qualifies for free shipping." : subtotalUsd !== null ? `Add $${Math.max(0, offer.minimum - subtotalUsd).toFixed(2)} more for free shipping.` : <>Shipping eligibility is confirmed with your order on <span className="text-whatsapp">WhatsApp</span>.</>}</p>}
+              </div>)}
               <button disabled={!cart.items.length} onClick={checkout} className="w-full bg-whatsapp py-4 font-display text-base text-white disabled:opacity-40">Order on WhatsApp</button>
               <p className="text-center text-xs text-muted-foreground">Ships from China · tracking on every order</p>
             </div>

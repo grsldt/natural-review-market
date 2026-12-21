@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, cleanup } from "@testing-library/react";
+import { act, render, screen, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ReviewsWall } from "@/components/site/ReviewsWall";
 
@@ -16,8 +16,8 @@ describe("review video playback", () => {
     });
     render(<ReviewsWall reviews={[review]} layout="strip" />);
     expect(play).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Pause videos" }));
-    expect(screen.getByRole("button", { name: "Play videos" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pause videos" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Review video")).toHaveAttribute("controls");
     expect(pause).toHaveBeenCalled();
   });
   it("does not autoplay for a visitor who prefers reduced motion", () => {
@@ -31,6 +31,6 @@ describe("review video playback", () => {
     });
     act(() => { render(<ReviewsWall reviews={[review]} />); });
     expect(play).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Play videos" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Review video")).toHaveAttribute("controls");
   });
 });

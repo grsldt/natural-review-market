@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import type { Brand, Catalog, Category, Product } from "./catalog";
+import type { Offer } from "./offers";
 
 // Products, brands and categories that belong to this storefront only.
 // The shared tables are read by the owner's other storefronts with no filter, so anything added
@@ -11,7 +12,7 @@ const BUCKET = "product-images";
 const DIR = `${OWN_PREFIX}/catalog`;
 const KEEP_VERSIONS = 10;
 
-export type OwnCatalog = { brands: Brand[]; categories: Category[]; products: Product[] };
+export type OwnCatalog = { brands: Brand[]; categories: Category[]; products: Product[]; offers?: Offer[] };
 
 export function emptyOwnCatalog(): OwnCatalog {
   return { brands: [], categories: [], products: [] };
@@ -37,6 +38,7 @@ function parse(raw: unknown): OwnCatalog {
     brands: Array.isArray(o.brands) ? o.brands : [],
     categories: Array.isArray(o.categories) ? o.categories : [],
     products: Array.isArray(o.products) ? o.products : [],
+    ...(Array.isArray(o.offers) ? { offers: o.offers } : {}),
   };
 }
 

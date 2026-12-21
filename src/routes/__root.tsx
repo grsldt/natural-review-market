@@ -16,6 +16,7 @@ import { Toaster } from "sonner";
 import { Header } from "../components/site/Header";
 import { Footer } from "../components/site/Footer";
 import { navQuery } from "../lib/catalog";
+import { offersQuery } from "../lib/offers";
 
 function NotFoundComponent() {
   return (
@@ -80,7 +81,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // The menu (categories and their brands) is on every page.
   // Returned as loader data so the server-rendered menu and the browser start from the same list.
-  loader: async ({ context }) => ({ nav: await context.queryClient.ensureQueryData(navQuery()) }),
+  loader: async ({ context }) => {
+    const [nav, offers] = await Promise.all([
+      context.queryClient.ensureQueryData(navQuery()),
+      context.queryClient.ensureQueryData(offersQuery()).catch(() => []),
+    ]);
+    return { nav, offers };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -123,11 +130,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { nav } = Route.useLoaderData();
+  const { nav, offers } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Header nav={nav} />
+      <Header nav={nav} initialOffers={offers} />
       <main>
         <Outlet />
       </main>

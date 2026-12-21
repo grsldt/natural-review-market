@@ -33,6 +33,9 @@ describe("menu", () => {
 });
 
 describe("reviews", () => {
+  it("shows factory first, then hauls, then received customer reviews", () => {
+    expect(REVIEW_KINDS.map((kind) => kind.kind)).toEqual(["factory", "haul", "customer"]);
+  });
   it("keeps customer hauls separate from factory and customer reviews", () => {
     expect(REVIEW_KINDS.map((k) => k.kind)).toContain("haul");
     expect(reviewFolder("haul")).toBe("onikaze/reviews/haul");

@@ -10,13 +10,14 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { ProductEditor } from "@/components/admin/ProductEditor";
 import { ReviewsPanel } from "@/components/admin/ReviewsPanel";
 import { deleteOwnProduct } from "@/lib/own";
+import { OffersPanel } from "@/components/admin/OffersPanel";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: pageMeta("Admin", "Store admin", { noindex: true }) }),
   component: Admin,
 });
 
-type Tab = "products" | "reviews" | "messages";
+type Tab = "products" | "reviews" | "offers" | "messages";
 
 function Admin() {
   const auth = useAdmin();
@@ -44,13 +45,14 @@ function Admin() {
         </div>
         <button onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/" }); }} className="flex items-center gap-2 border border-border px-4 py-2 text-sm uppercase"><LogOut className="h-4 w-4" /> Sign out</button>
       </div>
-      <div className="mb-8 flex gap-px bg-border">
-        {(["products", "reviews", "messages"] as const).map((t) => (
+      <div className="mb-8 grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
+        {(["products", "reviews", "offers", "messages"] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`flex-1 py-3 font-display text-base ${tab === t ? "bg-primary text-primary-foreground" : "bg-background"}`}>{t}</button>
         ))}
       </div>
       {tab === "products" && <ProductsPanel />}
       {tab === "reviews" && <ReviewsPanel />}
+      {tab === "offers" && <OffersPanel />}
       {tab === "messages" && <MessagesPanel />}
     </div>
   );

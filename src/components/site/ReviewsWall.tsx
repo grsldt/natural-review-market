@@ -39,11 +39,9 @@ function Tile({ review, layout, eager, onOpen, playing }: { review: Review; layo
 export function ReviewsWall({ reviews, limit, layout = "grid", empty = "Reviews coming soon." }: Props) {
   const [zoom, setZoom] = useState<Review | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [ready, setReady] = useState(false);
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     setPlaying(!motion.matches);
-    setReady(true);
     const change = () => setPlaying(!motion.matches);
     motion.addEventListener("change", change);
     return () => motion.removeEventListener("change", change);
@@ -58,7 +56,6 @@ export function ReviewsWall({ reviews, limit, layout = "grid", empty = "Reviews 
   if (!list.length) return <p className="text-muted-foreground">{empty}</p>;
   return (
     <>
-      {ready && list.some((r) => r.video) && <button type="button" onClick={() => setPlaying((p) => !p)} className="mb-2 rounded-md border border-border px-3 py-1 text-xs">{playing ? "Pause videos" : "Play videos"}</button>}
       <div role="region" aria-label="Review gallery" tabIndex={0} className={layout === "strip" ? "flex snap-x gap-3 overflow-x-auto pb-3" : "columns-2 gap-3 md:columns-3 lg:columns-4"}>
         {list.map((r, i) => <Tile key={r.path} review={r} layout={layout} eager={layout === "strip" && i < 4} playing={playing && !zoom} onOpen={() => setZoom(r)} />)}
       </div>
