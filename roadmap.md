@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Automatically render photos with an embedded Onikaze watermark across products and reviews without modifying shared originals; all 33 customer photos and product pages checked in the browser.
+- [x] Add admin ZIP export of watermarked review photos; download verified with isolated admin access, 33 JPEGs checked and archive delivered.
+
 - [x] Add compact Factory proof reviews after the factory section, with their own admin uploads; desktop/mobile and enlargement checked with isolated media, upload path tested with simulated storage.
 - [x] Reorder reviews and remove the separate video pause button.
 - [x] Add free shipping from $70 and admin offer management; storefront checked and offer-management tests passed with isolated storage.

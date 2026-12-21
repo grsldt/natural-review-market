@@ -4,6 +4,7 @@ import { Trash2, Upload, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { type Brand, type Category, type Product, brandLabel, defaultSizesFor, slugify, thumbUrl } from "@/lib/catalog";
 import { ownImagePath, saveOwnProduct, updateOwnCatalog } from "@/lib/own";
+import { WatermarkedImage } from "@/components/site/WatermarkedImage";
 
 type Props = { product: Product | null; brands: Brand[]; categories: Category[]; onClose: () => void; onSaved: () => void };
 
@@ -245,7 +246,7 @@ export function ProductEditor({ product, brands, categories, onClose, onSaved }:
               <div className="grid grid-cols-4 gap-2">
                 {p.images.map((im, i) => (
                   <div key={im.id} className="group relative aspect-square bg-muted">
-                    <img src={thumbUrl(im.url, 200)} alt="" className="h-full w-full object-cover" />
+                    <WatermarkedImage src={thumbUrl(im.url, 200)} alt="" className="h-full w-full object-cover" />
                     {i === 0 && <span className="absolute left-1 top-1 bg-primary px-1 text-[10px] font-bold text-primary-foreground">COVER</span>}
                     <div className="absolute inset-x-0 bottom-0 flex justify-between bg-background/80 p-1 text-xs">
                       {i > 0 ? <button onClick={() => makeCover(im.id)}>Cover</button> : <span />}

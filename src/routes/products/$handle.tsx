@@ -11,6 +11,7 @@ import { whatsappUrl } from "@/lib/brand";
 import { useCart } from "@/hooks/useCart";
 import { ProductCard } from "@/components/site/ProductCard";
 import { ReviewsWall } from "@/components/site/ReviewsWall";
+import { WatermarkedImage } from "@/components/site/WatermarkedImage";
 
 export const Route = createFileRoute("/products/$handle")({
   loader: async ({ context, params }) => {
@@ -107,13 +108,13 @@ function ProductPage() {
       <div className="grid gap-10 md:grid-cols-2">
         <div>
           <div className="aspect-square bg-muted">
-            {img && <img src={thumbUrl(img.url, 1200)} alt={`${d.brandName} ${p.title}`} fetchPriority="high" className="h-full w-full object-contain" />}
+            {img && <WatermarkedImage src={thumbUrl(img.url, 1200)} alt={`${d.brandName} ${p.title}`} fetchPriority="high" className="h-full w-full object-contain" />}
           </div>
           {p.images.length > 1 && (
             <div className="mt-3 grid grid-cols-5 gap-2">
               {p.images.map((im, i) => (
                 <button key={im.id} onClick={() => setActive(i)} className={`aspect-square overflow-hidden border-2 ${i === active ? "border-primary" : "border-transparent"}`} aria-label={`Photo ${i + 1}`}>
-                  <img src={thumbUrl(im.url, 200)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <WatermarkedImage src={thumbUrl(im.url, 200)} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

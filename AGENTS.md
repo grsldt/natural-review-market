@@ -39,4 +39,5 @@ use the editor.
 - Products, brands and categories created from this site's admin are never written to the shared tables: they live in a versioned JSON file in storage (`src/lib/own.ts`) and are merged into the catalog with `mergeCatalog`, flagged `own`. Why: the other storefronts read the shared tables unfiltered and their schema cannot be changed from here.
 - Brand names are tidied for display only with `brandLabel`; stored names and slugs stay untouched.
 - Offers live in the site's versioned own catalog, never shared tables; absent offers use the initial offer while an empty list stays empty. Why: admin-managed promotions must not affect other storefronts or reappear after deletion.
+- Render product and review photos through WatermarkedImage, which rasterises Onikaze into a derived JPEG in the browser; exports use the same watermark helper. Never overwrite shared sources. Why: all current and future photos need this site's watermark without affecting other storefronts.
 - No platform/vendor branding anywhere in source the visitor can reach, comments, meta tags or copy; the site is hosted elsewhere.

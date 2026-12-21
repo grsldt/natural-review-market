@@ -11,6 +11,7 @@ import { ProductEditor } from "@/components/admin/ProductEditor";
 import { ReviewsPanel } from "@/components/admin/ReviewsPanel";
 import { deleteOwnProduct } from "@/lib/own";
 import { OffersPanel } from "@/components/admin/OffersPanel";
+import { WatermarkedImage } from "@/components/site/WatermarkedImage";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: pageMeta("Admin", "Store admin", { noindex: true }) }),
@@ -106,7 +107,7 @@ function ProductsPanel() {
       <div className="divide-y divide-border border border-border">
         {list.slice(0, shown).map((p) => (
           <div key={p.id} className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 p-3 hover:bg-card">
-            <div className="h-14 w-14 bg-muted">{p.images[0] && <img src={thumbUrl(p.images[0].url, 120)} alt="" loading="lazy" className="h-full w-full object-cover" />}</div>
+            <div className="h-14 w-14 bg-muted">{p.images[0] && <WatermarkedImage src={thumbUrl(p.images[0].url, 120)} alt="" loading="lazy" className="h-full w-full object-cover" />}</div>
             <button onClick={() => setEditing(p)} className="min-w-0 text-left">
               <p className="truncate font-semibold">{p.title}</p>
               <p className="text-xs text-muted-foreground">{brandName.get(p.brand_id)} · {priceText(p)} · {p.images.length} photos · {p.own ? <strong className="text-foreground">Only this site</strong> : "Shared with other sites"}</p>

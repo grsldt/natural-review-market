@@ -4,6 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Trash2, Upload } from "lucide-react";
 import { REVIEW_KINDS, deleteReview, reviewsOfKind, reviewsQuery, uploadReview, type ReviewKind } from "@/lib/reviews";
+import { WatermarkedImage } from "@/components/site/WatermarkedImage";
+import { ReviewPhotoExport } from "./ReviewPhotoExport";
 
 const ADMIN_LABEL: Record<ReviewKind, { name: string; hint: string }> = {
   customer: { name: "Customer reviews", hint: "Screenshots, photos or videos sent by customers after delivery." },
@@ -58,11 +60,12 @@ export function ReviewsPanel() {
               <span className="font-semibold">{busy === kind ? "Uploading…" : `Add photos or videos to ${ADMIN_LABEL[kind].name}`}</span>
               <input type="file" accept="image/*,video/*" multiple hidden disabled={busy !== null} onChange={(e) => { void upload(kind, e.target.files); e.target.value = ""; }} />
             </label>
+            <ReviewPhotoExport reviews={items} kind={kind} />
             {items.length === 0 && <p className="text-sm text-muted-foreground">Nothing here yet.</p>}
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
               {items.map((r) => (
                 <div key={r.path} className="relative overflow-hidden rounded-md border border-border bg-card">
-                  {r.video ? <video src={r.url} controls preload="metadata" playsInline className="w-full" /> : <img src={r.url} alt="Review" loading="lazy" className="w-full" />}
+                  {r.video ? <video src={r.url} controls preload="metadata" playsInline className="w-full" /> : <WatermarkedImage src={r.url} alt="Review" loading="lazy" className="w-full" />}
                   {r.shared && <span className="absolute left-1 top-1 rounded-sm bg-background px-1.5 py-0.5 text-[11px] font-medium">Also on Shenlong</span>}
                   <button onClick={() => remove(r.path, r.shared)} aria-label="Delete review" className="absolute right-1 top-1 rounded-sm bg-background p-1.5"><Trash2 className="h-4 w-4 text-destructive" /></button>
                 </div>

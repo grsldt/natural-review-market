@@ -5,6 +5,7 @@ import { useCart } from "@/hooks/useCart";
 import { catalogQuery, priceText, thumbUrl } from "@/lib/catalog";
 import { whatsappUrl } from "@/lib/brand";
 import { cartSubtotalUsd, offerLabel, qualifiesForShipping, type Offer } from "@/lib/offers";
+import { WatermarkedImage } from "./WatermarkedImage";
 
 export function CartButton({ offers = [] }: { offers?: Offer[] }) {
   const cart = useCart();
@@ -47,7 +48,7 @@ export function CartButton({ offers = [] }: { offers?: Offer[] }) {
                 const p = byId.get(it.id);
                 return (
                   <div key={`${it.id}-${it.size}-${it.color}`} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3">
-                    <div className="h-16 w-16 bg-muted">{p?.images[0] && <img src={thumbUrl(p.images[0].url, 160)} alt={p.title} className="h-full w-full object-cover" />}</div>
+                    <div className="h-16 w-16 bg-muted">{p?.images[0] && <WatermarkedImage src={thumbUrl(p.images[0].url, 160)} alt={p.title} className="h-full w-full object-cover" />}</div>
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{p?.title ?? "…"}</p>
                       <p className="text-xs text-muted-foreground">{[it.size, it.color].filter(Boolean).join(" · ")}</p>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { thumbUrl } from "@/lib/catalog";
 import type { Review } from "@/lib/reviews";
+import { WatermarkedImage } from "./WatermarkedImage";
 
 type Props = { reviews: Review[]; limit?: number; layout?: "grid" | "strip"; empty?: string; compact?: boolean };
 
@@ -31,7 +32,7 @@ function Tile({ review, layout, eager, onOpen, playing, compact }: { review: Rev
   }
   return (
     <button onClick={onOpen} aria-label="Enlarge review" className={`${frame} overflow-hidden rounded-md border border-border bg-card transition hover:border-foreground`}>
-      <img src={thumbUrl(review.url, 800)} alt={review.kind === "proof" ? "Factory proof" : "Review"} loading={eager ? "eager" : "lazy"} decoding="async" className={layout === "strip" ? compact ? "h-full w-full object-contain" : "h-full w-auto max-w-none" : "w-full"} />
+      <WatermarkedImage src={thumbUrl(review.url, 800)} alt={review.kind === "proof" ? "Factory proof" : "Review"} loading={eager ? "eager" : "lazy"} decoding="async" className={layout === "strip" ? compact ? "h-full w-full object-contain" : "h-full w-auto max-w-none" : "w-full"} />
     </button>
   );
 }
@@ -65,7 +66,7 @@ export function ReviewsWall({ reviews, limit, layout = "grid", empty = "Reviews 
           {zoom.video ? (
             <video src={zoom.url} controls autoPlay playsInline className="max-h-[90vh] max-w-full rounded-md" onClick={(e) => e.stopPropagation()} />
           ) : (
-            <img src={zoom.url} alt="Review" className="max-h-[90vh] max-w-full rounded-md" />
+            <WatermarkedImage src={zoom.url} alt="Review" className="max-h-[90vh] max-w-full rounded-md" />
           )}
         </div>
       )}
