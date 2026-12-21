@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Data comes from the shared external Supabase catalog (also used by other storefronts) via `src/lib/supabase.ts` with the publishable key in `.env`; never change its schema from here, since other sites depend on it.
+- Navigation is category first, brand second: `buildNav` in `src/lib/catalog.ts` derives, per garment group (`src/lib/groups.ts`), the brands that have products; brand links are `/collections/<group>?brand=<slug>`. Why: the owner wants brand names as sub-categories.
+- The header menu comes from the root route's loader data, not a client query, so server and browser render the same list.
+- Product URLs are `/products/<title-slug>-<uuid>`; the id is parsed from the trailing UUID so titles can change without breaking links.
+- `/sitemap.xml` is a server route built from the live catalog.
+- Reviews are files (images or videos) in the `product-images` bucket; the folder is the type (`shenlong-reviews/` customer, `shenlong-reviews/factory/` factory). Why: two review types without a schema change.
+- Brand names are tidied for display only with `brandLabel`; stored names and slugs stay untouched.
+- No platform/vendor branding anywhere in source the visitor can reach, comments, meta tags or copy; the site is hosted elsewhere.
