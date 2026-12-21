@@ -16,7 +16,7 @@ export function ProductCard({ product, brand, priority = false }: { product: Pro
       <div className="mt-2">
         {brand && <p className="text-xs text-muted-foreground">{brandLabel(brand.name)}</p>}
         <h3 className="line-clamp-1 font-medium group-hover:underline">{product.title}</h3>
-        <p className="text-sm font-semibold">{priceText(product)}</p>
+        <p className={`text-sm font-semibold ${priceText(product).includes("WhatsApp") ? "text-whatsapp" : ""}`}>{priceText(product)}</p>
       </div>
     </Link>
   );

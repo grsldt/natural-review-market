@@ -58,7 +58,7 @@ export function CartButton() {
               })}
             </div>
             <div className="space-y-2 border-t border-border p-5">
-              <button disabled={!cart.items.length} onClick={checkout} className="w-full bg-primary py-4 font-display text-base text-primary-foreground disabled:opacity-40">Order on WhatsApp</button>
+              <button disabled={!cart.items.length} onClick={checkout} className="w-full bg-whatsapp py-4 font-display text-base text-white disabled:opacity-40">Order on WhatsApp</button>
               <p className="text-center text-xs text-muted-foreground">Ships from China · tracking on every order</p>
             </div>
           </aside>

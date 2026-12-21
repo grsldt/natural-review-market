@@ -272,3 +272,7 @@ export const navQuery = () =>
     },
     staleTime: 5 * 60_000,
   });
+
+export function latestArrivals(products: Product[]): Product[] {
+  return [...products].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? "")).slice(0, 4);
+}

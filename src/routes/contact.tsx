@@ -28,8 +28,8 @@ function Contact() {
     <div className="mx-auto grid max-w-7xl gap-12 px-4 py-10 md:grid-cols-2">
       <div>
         <h1 className="font-display text-4xl md:text-5xl">Contact</h1>
-        <p className="mt-4 text-muted-foreground">The fastest way to reach us is WhatsApp. We reply 7 days a week.</p>
-        <a href={whatsappUrl("Hi ONIKAZE!")} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block bg-primary px-8 py-5 font-display text-xl text-primary-foreground">{WHATSAPP_DISPLAY}</a>
+        <p className="mt-4 text-muted-foreground">The fastest way to reach us is <span className="text-whatsapp">WhatsApp</span>. We reply 7 days a week.</p>
+        <a href={whatsappUrl("Hi ONIKAZE!")} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block bg-whatsapp px-8 py-5 font-display text-xl text-white">{WHATSAPP_DISPLAY}</a>
       </div>
       <form onSubmit={submit} className="space-y-4">
         <input className={input} placeholder="Name" aria-label="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />

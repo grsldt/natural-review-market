@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, BadgeCheck, Camera, ChevronDown, Plane, ShieldCheck } from "lucide-react";
-import { buildNav, catalogQuery } from "@/lib/catalog";
+import { buildNav, catalogQuery, latestArrivals } from "@/lib/catalog";
 import { REVIEW_KINDS, reviewsOfKind, reviewsQuery } from "@/lib/reviews";
 import { pageMeta } from "@/lib/seo";
 import { whatsappUrl } from "@/lib/brand";
@@ -42,8 +42,8 @@ function Home() {
   const { data: reviews } = useSuspenseQuery(reviewsQuery());
   const brandById = new Map(data.brands.map((b) => [b.id, b]));
   const nav = buildNav(data.brands, data.categories, data.products);
-  const latest = data.products.filter((p) => p.images.length).slice(0, 8);
-  const sections = REVIEW_KINDS.map((k) => ({ ...k, items: reviewsOfKind(reviews, k.kind) })).filter((s) => s.items.length > 0);
+  const latest = latestArrivals(data.products);
+  const sections = REVIEW_KINDS.map((k) => ({ ...k, items: reviewsOfKind(reviews, k.kind) }));
 
   return (
     <>
@@ -55,7 +55,6 @@ function Home() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/shop" className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-primary-foreground">Shop now <ArrowRight className="h-4 w-4" /></Link>
-            <Link to="/reviews" className="inline-flex items-center rounded-md border border-border bg-card px-5 py-3 font-semibold hover:border-foreground">All {reviews.length} reviews</Link>
           </div>
         </div>
       </section>
@@ -65,11 +64,10 @@ function Home() {
           <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
             <div className="min-w-0">
               <h2 id={`reviews-${s.kind}`} className="font-display text-2xl">{s.title} <span className="font-sans text-base font-normal text-muted-foreground">({s.items.length})</span></h2>
-              <p className="text-sm text-muted-foreground">{s.blurb} Tap to enlarge.</p>
+              <p className="text-sm text-muted-foreground">{s.blurb} Swipe to browse all reviews.</p>
             </div>
-            <Link to="/reviews" search={{ type: s.kind }} className="shrink-0 text-sm font-semibold underline underline-offset-4">See all</Link>
           </div>
-          <ReviewsWall reviews={s.items} limit={12} layout="strip" />
+          <ReviewsWall reviews={s.items} layout="strip" />
         </section>
       ))}
 
@@ -128,17 +126,17 @@ function Home() {
           <h2 className="font-display text-2xl md:text-3xl">What does 1:1 mean?</h2>
           <div className="space-y-4 text-muted-foreground">
             <p><strong className="text-foreground">1:1 is the highest replica grade.</strong> Each piece is produced to copy the original as closely as possible: shape, materials, colors, stitching, logos, tags and packaging.</p>
-            <p>Our products are made and stocked in China. That is how we keep prices far below retail while keeping the quality high. Before shipping, our team checks every order and sends you QC photos on WhatsApp so you can approve it.</p>
+            <p>Our products are made and stocked in China. That is how we keep prices far below retail while keeping the quality high. Before shipping, our team checks every order and sends you QC photos on <span className="text-whatsapp">WhatsApp</span> so you can approve it.</p>
             <Link to="/shipping" className="inline-flex items-center gap-2 font-semibold text-foreground underline underline-offset-4">How shipping from China works <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14">
-        <h2 className="mb-6 font-display text-2xl md:text-3xl">How it works</h2>
+      <section className="mx-auto max-w-7xl px-4 py-6">
+        <h2 className="mb-3 font-display text-lg">How it works</h2>
         <TrustSteps />
-        <div className="mt-8 text-center">
-          <a href={whatsappUrl("Hi ONIKAZE, I have a question.")} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-md bg-secondary px-6 py-3 font-semibold text-secondary-foreground">Ask us on WhatsApp</a>
+        <div className="mt-4 text-center">
+          <a href={whatsappUrl("Hi ONIKAZE, I have a question.")} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-md bg-whatsapp px-4 py-2 text-sm font-semibold text-white">Ask us on WhatsApp</a>
         </div>
       </section>
     </>

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useState } from "react";
 import type { NavGroup } from "@/lib/catalog";
+import { WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/brand";
 import { GROUPS } from "@/lib/groups";
 import { Logo } from "./Logo";
 import { CartButton } from "./CartSheet";
@@ -21,10 +22,13 @@ export function Header({ nav }: { nav: NavGroup[] }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
       <p className="bg-muted px-4 py-1.5 text-center text-xs text-muted-foreground">
-        Shipped worldwide from China · Tracking on every parcel · Order on WhatsApp
+        Shipped worldwide from China · Tracking on every parcel · Order on <span className="text-whatsapp">WhatsApp</span>
       </p>
       <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <Logo />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <Logo />
+          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-whatsapp" aria-label={`WhatsApp ${WHATSAPP_DISPLAY}`}>{WHATSAPP_DISPLAY}</a>
+        </div>
         <nav className="hidden items-center justify-end gap-6 text-sm font-medium lg:flex" aria-label="Pages">
           {PAGES.map(([to, label]) => (
             <Link key={to} to={to} className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>{label}</Link>

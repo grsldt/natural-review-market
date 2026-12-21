@@ -9,10 +9,10 @@ export function TrustSteps() {
   return (
     <div className="grid gap-px bg-border md:grid-cols-4">
       {STEPS.map((s) => (
-        <div key={s.n} className="bg-background p-6">
-          <p className="font-display text-3xl text-primary">{s.n}</p>
-          <h3 className="mt-2 font-display text-lg">{s.t}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">{s.d}</p>
+        <div key={s.n} className="bg-background p-3">
+          <p className="font-display text-base text-primary">{s.n}</p>
+          <h3 className="mt-1 font-display text-sm">{s.t}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{s.d.split("WhatsApp").map((part, i) => <span key={i}>{i > 0 && <span className="text-whatsapp">WhatsApp</span>}{part}</span>)}</p>
         </div>
       ))}
     </div>

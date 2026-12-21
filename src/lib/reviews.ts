@@ -7,11 +7,12 @@ import { supabase } from "./supabase";
 // but nothing new is ever written there.
 export const REVIEWS_PREFIX = "onikaze/reviews";
 export const SHARED_REVIEWS_FOLDER = "shenlong-reviews";
-export type ReviewKind = "customer" | "factory";
+export type ReviewKind = "customer" | "factory" | "haul";
 export type Review = { name: string; path: string; url: string; kind: ReviewKind; video: boolean; createdAt: string | null; shared: boolean };
 
 export const REVIEW_KINDS: { kind: ReviewKind; title: string; blurb: string }[] = [
   { kind: "customer", title: "Received by customers", blurb: "Photos and messages customers sent us after their parcel arrived." },
+  { kind: "haul", title: "Customer hauls", blurb: "Customers sharing their unboxing and the items they received." },
   { kind: "factory", title: "From our factory", blurb: "Photos and videos taken by our team at the factory and warehouse before shipping." },
 ];
 
@@ -49,12 +50,13 @@ export function newestReviewsFirst(reviews: Review[]): Review[] {
 }
 
 export async function fetchReviews(): Promise<Review[]> {
-  const [customer, older, factory] = await Promise.all([
+  const [customer, older, factory, haul] = await Promise.all([
     listFolder(reviewFolder("customer"), "customer", false),
     listFolder(SHARED_REVIEWS_FOLDER, "customer", true),
     listFolder(reviewFolder("factory"), "factory", false),
+    listFolder(reviewFolder("haul"), "haul", false),
   ]);
-  return [...newestReviewsFirst([...customer, ...older]), ...factory];
+  return [...newestReviewsFirst([...customer, ...older]), ...factory, ...haul];
 }
 
 export const reviewsQuery = () => queryOptions({ queryKey: ["reviews"], queryFn: fetchReviews, staleTime: 5 * 60_000 });

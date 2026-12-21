@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { GROUPS } from "@/lib/groups";
-import { SITE_NAME, TRACKING_URL, WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/brand";
+import { SITE_NAME, WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/brand";
 
 export function Footer() {
   return (
@@ -20,16 +20,18 @@ export function Footer() {
             <li><Link to="/reviews" className="hover:text-foreground">Reviews</Link></li>
             <li><Link to="/shipping" className="hover:text-foreground">Shipping & 1:1 quality</Link></li>
             <li><Link to="/brands" className="hover:text-foreground">All brands</Link></li>
-            <li><a href={TRACKING_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Track my parcel</a></li>
+            <li><Link to="/policies/$policy" params={{ policy: "privacy" }} className="hover:text-foreground">Privacy policy</Link></li>
+            <li><Link to="/policies/$policy" params={{ policy: "terms" }} className="hover:text-foreground">Terms of service</Link></li>
+            <li><Link to="/policies/$policy" params={{ policy: "returns" }} className="hover:text-foreground">Returns & refunds</Link></li>
           </ul>
         </div>
         <div>
           <h3 className="mb-3 text-sm font-semibold">Contact</h3>
-          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="font-display text-lg hover:underline">{WHATSAPP_DISPLAY}</a>
-          <p className="mt-1 text-sm text-muted-foreground">WhatsApp · 7 days a week</p>
+          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="font-display text-lg text-whatsapp hover:underline">{WHATSAPP_DISPLAY}</a>
+          <p className="mt-1 text-sm text-muted-foreground"><span className="text-whatsapp">WhatsApp</span> · 7 days a week</p>
         </div>
       </div>
-      <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</div>
+      <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">© 2022 {SITE_NAME}. All rights reserved.</div>
     </footer>
   );
 }

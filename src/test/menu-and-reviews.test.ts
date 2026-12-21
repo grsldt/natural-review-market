@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { brandLabel, buildNav, type Brand, type Category } from "@/lib/catalog";
-import { SHARED_REVIEWS_FOLDER, isVideoFile, reviewFolder } from "@/lib/reviews";
+import { brandLabel, buildNav, latestArrivals, type Brand, type Category } from "@/lib/catalog";
+import { REVIEW_KINDS, SHARED_REVIEWS_FOLDER, isVideoFile, reviewFolder, reviewsOfKind } from "@/lib/reviews";
 import { OWN_PREFIX, mergeCatalog, ownImagePath } from "@/lib/own";
 
 const brand = (id: string, name: string): Brand => ({ id, name, slug: id, sort_order: 0 });
@@ -33,6 +33,13 @@ describe("menu", () => {
 });
 
 describe("reviews", () => {
+  it("keeps customer hauls separate from factory and customer reviews", () => {
+    expect(REVIEW_KINDS.map((k) => k.kind)).toContain("haul");
+    expect(reviewFolder("haul")).toBe("onikaze/reviews/haul");
+    expect(reviewFolder("haul")).not.toBe(reviewFolder("customer"));
+    const reviews = ["haul", "factory", "customer"].map((kind) => ({ name: kind, path: kind, url: kind, kind: kind as "haul" | "factory" | "customer", video: true, createdAt: null, shared: false }));
+    expect(reviewsOfKind(reviews, "haul").map((r) => r.path)).toEqual(["haul"]);
+  });
   it("keeps factory and customer reviews in separate folders", () => {
     expect(reviewFolder("customer")).not.toBe(reviewFolder("factory"));
   });
@@ -45,7 +52,7 @@ describe("reviews", () => {
 
 describe("content added on this site stays on this site", () => {
   it("never puts a new review in the folder the other sites read", () => {
-    for (const kind of ["customer", "factory"] as const) {
+    for (const kind of ["customer", "factory", "haul"] as const) {
       expect(reviewFolder(kind).startsWith(SHARED_REVIEWS_FOLDER)).toBe(false);
       expect(reviewFolder(kind).startsWith(`${OWN_PREFIX}/`)).toBe(true);
     }
@@ -68,5 +75,14 @@ describe("content added on this site stays on this site", () => {
     expect(merged.products.map((p) => p.own === true)).toEqual([true, true, false]);
     expect(merged.brands.find((b) => b.id === "mine")?.own).toBe(true);
     expect(merged.brands.find((b) => b.id === "nike")?.own).toBeUndefined();
+  });
+});
+
+
+describe("new arrivals", () => {
+  it("shows only the four newest added products regardless of catalog order or photos", () => {
+    const products = [2, 5, 1, 4, 3, 6].map((day) => ({ id: String(day), brand_id: "b", category_id: "c", title: String(day), description: null, price: null, price_label: null, currency: "USD", whatsapp_only: false, sort_order: 0, created_at: `2026-01-0${day}`, images: [], sizes: [], colors: [] }));
+    expect(latestArrivals(products).map((p) => p.id)).toEqual(["6", "5", "4", "3"]);
+    expect(products.map((p) => p.id)).toEqual(["2", "5", "1", "4", "3", "6"]);
   });
 });

@@ -1,5 +1,5 @@
 # Roadmap
 
-- [ ] Warehouse videos section — waiting for the videos from the owner
-- [ ] Add `Sitemap:` line to robots.txt once the public domain is known
-- [ ] Factory reviews section is empty — waiting for the owner's factory photos/videos (added from Admin → Reviews → Factory)
+- [ ] Finalise policy drafts — waiting for business address, privacy details and return/refund rules from the owner.
+- [ ] Factory / customer haul media — waiting for the owner's uploads in Admin → Reviews.
+- [ ] Add `Sitemap:` line to robots.txt once the public domain is known.

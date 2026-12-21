@@ -122,7 +122,7 @@ function ProductPage() {
         <div>
           {d.brandName && <p className="text-sm font-medium text-muted-foreground">{d.brandName}</p>}
           <h1 className="font-display text-3xl leading-tight md:text-4xl">{p.title}</h1>
-          <p className="mt-4 font-display text-2xl text-primary">{priceText(p)}</p>
+          <p className={`mt-4 font-display text-2xl ${priceText(p).includes("WhatsApp") ? "text-whatsapp" : "text-primary"}`}>{priceText(p)}</p>
           <p className="mt-1 text-sm text-muted-foreground">1:1 premium quality · ships from China</p>
 
           {p.colors.length > 0 && (
@@ -148,7 +148,7 @@ function ProductPage() {
             </div>
           )}
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <button onClick={order} className="bg-primary py-4 font-display text-base text-primary-foreground">Order on WhatsApp</button>
+            <button onClick={order} className="bg-whatsapp py-4 font-display text-base text-white">Order on WhatsApp</button>
             <button onClick={() => { if (check()) { cart.add({ id: p.id, ...(size ? { size } : {}), ...(color ? { color } : {}) }); toast.success("Added to your bag"); } }} className="border border-foreground py-4 font-display text-base hover:bg-foreground hover:text-background">Add to bag</button>
           </div>
 
@@ -164,7 +164,7 @@ function ProductPage() {
             {p.description && <p className="whitespace-pre-line text-foreground">{p.description}</p>}
             <p>
               This {d.brandName} {p.title} is a 1:1 premium-grade piece: made to match the original in shape, materials, colors, stitching and logos.
-              It is stocked in our warehouse in China and shipped directly to you worldwide. Before dispatch we inspect it and send you real QC photos on WhatsApp.
+              It is stocked in our warehouse in China and shipped directly to you worldwide. Before dispatch we inspect it and send you real QC photos on <span className="text-whatsapp">WhatsApp</span>.
             </p>
             <Link to="/shipping" className="font-bold text-primary underline">Shipping from China & 1:1 quality explained</Link>
           </div>
@@ -175,9 +175,8 @@ function ProductPage() {
         <section className="mt-20">
           <div className="mb-6 flex items-end justify-between">
             <h2 className="font-display text-2xl">What customers say</h2>
-            <Link to="/reviews" className="text-sm font-semibold underline">All {reviews.length} reviews</Link>
           </div>
-          <ReviewsWall reviews={reviews} limit={4} />
+          <ReviewsWall reviews={reviews} layout="strip" />
         </section>
       )}
 

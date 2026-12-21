@@ -20,6 +20,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as BrandsIndexRouteImport } from './routes/brands/index'
 import { Route as BrandsBrandRouteImport } from './routes/brands/$brand'
 import { Route as CollectionsTypeRouteImport } from './routes/collections/$type'
+import { Route as PoliciesPolicyRouteImport } from './routes/policies/$policy'
 import { Route as ProductsHandleRouteImport } from './routes/products/$handle'
 
 const IndexRoute = IndexRouteImport.update({
@@ -77,6 +78,11 @@ const CollectionsTypeRoute = CollectionsTypeRouteImport.update({
   path: '/collections/$type',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PoliciesPolicyRoute = PoliciesPolicyRouteImport.update({
+  id: '/policies/$policy',
+  path: '/policies/$policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsHandleRoute = ProductsHandleRouteImport.update({
   id: '/products/$handle',
   path: '/products/$handle',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/brands/$brand': typeof BrandsBrandRoute
   '/collections/$type': typeof CollectionsTypeRoute
+  '/policies/$policy': typeof PoliciesPolicyRoute
   '/products/$handle': typeof ProductsHandleRoute
   '/brands/': typeof BrandsIndexRoute
 }
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/brands/$brand': typeof BrandsBrandRoute
   '/collections/$type': typeof CollectionsTypeRoute
+  '/policies/$policy': typeof PoliciesPolicyRoute
   '/products/$handle': typeof ProductsHandleRoute
   '/brands': typeof BrandsIndexRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/brands/$brand': typeof BrandsBrandRoute
   '/collections/$type': typeof CollectionsTypeRoute
+  '/policies/$policy': typeof PoliciesPolicyRoute
   '/products/$handle': typeof ProductsHandleRoute
   '/brands/': typeof BrandsIndexRoute
 }
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/brands/$brand'
     | '/collections/$type'
+    | '/policies/$policy'
     | '/products/$handle'
     | '/brands/'
   fileRoutesByTo: FileRoutesByTo
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/brands/$brand'
     | '/collections/$type'
+    | '/policies/$policy'
     | '/products/$handle'
     | '/brands'
   id:
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/brands/$brand'
     | '/collections/$type'
+    | '/policies/$policy'
     | '/products/$handle'
     | '/brands/'
   fileRoutesById: FileRoutesById
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BrandsBrandRoute: typeof BrandsBrandRoute
   CollectionsTypeRoute: typeof CollectionsTypeRoute
+  PoliciesPolicyRoute: typeof PoliciesPolicyRoute
   ProductsHandleRoute: typeof ProductsHandleRoute
   BrandsIndexRoute: typeof BrandsIndexRoute
 }
@@ -265,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionsTypeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/policies/$policy': {
+      id: '/policies/$policy'
+      path: '/policies/$policy'
+      fullPath: '/policies/$policy'
+      preLoaderRoute: typeof PoliciesPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/$handle': {
       id: '/products/$handle'
       path: '/products/$handle'
@@ -286,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BrandsBrandRoute: BrandsBrandRoute,
   CollectionsTypeRoute: CollectionsTypeRoute,
+  PoliciesPolicyRoute: PoliciesPolicyRoute,
   ProductsHandleRoute: ProductsHandleRoute,
   BrandsIndexRoute: BrandsIndexRoute,
 }

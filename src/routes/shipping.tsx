@@ -59,13 +59,13 @@ function Shipping() {
           {FAQ.map(([q, a]) => (
             <details key={q} className="group py-5">
               <summary className="cursor-pointer list-none font-display text-lg group-open:text-primary">{q}</summary>
-              <p className="mt-3 text-muted-foreground">{a}</p>
+              <p className="mt-3 text-muted-foreground">{a.split("WhatsApp").map((part, i) => <span key={i}>{i > 0 && <span className="text-whatsapp">WhatsApp</span>}{part}</span>)}</p>
             </details>
           ))}
         </div>
         <div className="mt-10 flex flex-wrap gap-3">
           <a href={TRACKING_URL} target="_blank" rel="noopener noreferrer" className="border border-foreground px-6 py-3 font-display text-sm">Track my parcel</a>
-          <a href={whatsappUrl("Hi ONIKAZE, I have a question about shipping.")} target="_blank" rel="noopener noreferrer" className="bg-primary px-6 py-3 font-display text-sm text-primary-foreground">Ask on WhatsApp</a>
+          <a href={whatsappUrl("Hi ONIKAZE, I have a question about shipping.")} target="_blank" rel="noopener noreferrer" className="bg-whatsapp px-6 py-3 font-display text-sm text-white">Ask on WhatsApp</a>
           <Link to="/shop" className="px-6 py-3 font-display text-sm underline">Shop now</Link>
         </div>
       </section>
