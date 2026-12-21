@@ -60,14 +60,14 @@ function Home() {
       </section>
 
       {sections.map((s) => (
-        <section key={s.kind} className="mx-auto max-w-7xl px-4 pt-8" aria-labelledby={`reviews-${s.kind}`}>
-          <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+        <section key={s.kind} className={`mx-auto max-w-7xl px-4 ${s.kind === "proof" ? "pt-5" : "pt-8"}`} aria-labelledby={`reviews-${s.kind}`}>
+          <div className={`${s.kind === "proof" ? "mb-2" : "mb-3"} grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4`}>
             <div className="min-w-0">
-              <h2 id={`reviews-${s.kind}`} className="font-display text-2xl">{s.title} <span className="font-sans text-base font-normal text-muted-foreground">({s.items.length})</span></h2>
-              <p className="text-sm text-muted-foreground">{s.blurb} Swipe to browse all reviews.</p>
+              <h2 id={`reviews-${s.kind}`} className={`font-display ${s.kind === "proof" ? "text-lg" : "text-2xl"}`}>{s.title} <span className="font-sans text-base font-normal text-muted-foreground">({s.items.length})</span></h2>
+              <p className={`${s.kind === "proof" ? "text-xs" : "text-sm"} text-muted-foreground`}>{s.blurb} {s.kind === "proof" ? "Swipe to browse. Tap a photo to read the details." : "Swipe to browse all reviews."}</p>
             </div>
           </div>
-          <ReviewsWall reviews={s.items} layout="strip" />
+          <ReviewsWall reviews={s.items} layout="strip" compact={s.kind === "proof"} empty={s.kind === "proof" ? "Factory proof photos coming soon." : "Reviews coming soon."} />
         </section>
       ))}
 

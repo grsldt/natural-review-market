@@ -9,6 +9,7 @@ const ADMIN_LABEL: Record<ReviewKind, { name: string; hint: string }> = {
   customer: { name: "Customer reviews", hint: "Screenshots, photos or videos sent by customers after delivery." },
   haul: { name: "Customer hauls", hint: "Customer unboxing videos and photos of their full order." },
   factory: { name: "Factory", hint: "Photos or videos from the factory and warehouse." },
+  proof: { name: "Factory proof", hint: "Photos showing your phone with the factory name. Keep the full photo so customers can enlarge it and read the name." },
 };
 
 export function ReviewsPanel() {
@@ -45,7 +46,7 @@ export function ReviewsPanel() {
   return (
     <div className="space-y-12">
       <p className="rounded-md border border-border bg-card p-3 text-sm">Reviews you add here are shown on this site only. Older ones marked “Also on Shenlong” are shared: deleting one removes it there too.</p>
-      <p className="text-sm text-muted-foreground">The three types are shown separately on the home page and on <Link to="/reviews" className="underline">Reviews</Link>. Photos and videos (MP4 works everywhere) are both accepted.</p>
+      <p className="text-sm text-muted-foreground">The four types are shown separately on the home page and on <Link to="/reviews" className="underline">Reviews</Link>. Photos and videos (MP4 works everywhere) are both accepted.</p>
       {REVIEW_KINDS.map(({ kind }) => {
         const items = reviewsOfKind(data, kind);
         return (

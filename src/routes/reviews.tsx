@@ -25,8 +25,8 @@ function ReviewsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <h1 className="font-display text-3xl md:text-4xl">Reviews</h1>
-      <p className="mt-2 max-w-xl text-muted-foreground">Customer reviews, customer hauls and factory footage, kept separate.</p>
-      <div className="mt-6 grid grid-cols-3 gap-2 sm:flex" role="tablist" aria-label="Review type">
+      <p className="mt-2 max-w-xl text-muted-foreground">Factory footage, factory proof, customer hauls and received orders, kept separate.</p>
+      <div className="mt-6 grid grid-cols-2 gap-2 sm:flex" role="tablist" aria-label="Review type">
         {REVIEW_KINDS.map((k) => {
           const on = k.kind === active.kind;
           return (
@@ -37,7 +37,7 @@ function ReviewsPage() {
         })}
       </div>
       <p className="mb-6 mt-4 text-sm text-muted-foreground">{active.blurb} Tap any review to enlarge it.</p>
-      <ReviewsWall key={active.kind} reviews={items} empty={active.kind === "factory" ? "Factory photos and videos are coming soon." : "Reviews coming soon."} />
+      <ReviewsWall key={active.kind} reviews={items} compact={active.kind === "proof"} layout={active.kind === "proof" ? "strip" : "grid"} empty={active.kind === "proof" ? "Factory proof photos coming soon." : active.kind === "factory" ? "Factory photos and videos are coming soon." : "Reviews coming soon."} />
     </div>
   );
 }

@@ -33,8 +33,15 @@ describe("menu", () => {
 });
 
 describe("reviews", () => {
-  it("shows factory first, then hauls, then received customer reviews", () => {
-    expect(REVIEW_KINDS.map((kind) => kind.kind)).toEqual(["factory", "haul", "customer"]);
+  it("shows factory, then factory proof, then hauls and received customer reviews", () => {
+    expect(REVIEW_KINDS.map((kind) => kind.kind)).toEqual(["factory", "proof", "haul", "customer"]);
+  });
+  it("keeps factory proof separate from all other reviews", () => {
+    const reviews = REVIEW_KINDS.map(({ kind }) => ({ name: kind, path: reviewFolder(kind), url: kind, kind, video: false, createdAt: null, shared: false }));
+    expect(reviewFolder("proof")).toBe("onikaze/reviews/proof");
+    expect(reviewsOfKind(reviews, "proof").map((review) => review.kind)).toEqual(["proof"]);
+    expect(reviewsOfKind(reviews, "factory").map((review) => review.kind)).toEqual(["factory"]);
+    expect(new Set(reviews.map((review) => review.path)).size).toBe(4);
   });
   it("keeps customer hauls separate from factory and customer reviews", () => {
     expect(REVIEW_KINDS.map((k) => k.kind)).toContain("haul");
@@ -55,7 +62,7 @@ describe("reviews", () => {
 
 describe("content added on this site stays on this site", () => {
   it("never puts a new review in the folder the other sites read", () => {
-    for (const kind of ["customer", "factory", "haul"] as const) {
+    for (const kind of ["customer", "factory", "proof", "haul"] as const) {
       expect(reviewFolder(kind).startsWith(SHARED_REVIEWS_FOLDER)).toBe(false);
       expect(reviewFolder(kind).startsWith(`${OWN_PREFIX}/`)).toBe(true);
     }
