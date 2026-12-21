@@ -23,6 +23,7 @@ export function Footer() {
             <li><Link to="/policies/$policy" params={{ policy: "privacy" }} className="hover:text-foreground">Privacy policy</Link></li>
             <li><Link to="/policies/$policy" params={{ policy: "terms" }} className="hover:text-foreground">Terms of service</Link></li>
             <li><Link to="/policies/$policy" params={{ policy: "returns" }} className="hover:text-foreground">Returns & refunds</Link></li>
+            <li><Link to="/policies/$policy" params={{ policy: "customs" }} className="hover:text-foreground">Customs & import policy</Link></li>
           </ul>
         </div>
         <div>
