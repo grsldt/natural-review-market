@@ -1,11 +1,14 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 
-// Reviews are files in the shared "product-images" bucket. The folder says which kind they are,
-// so no table or schema change is needed: customer reviews at the root, factory ones in a subfolder.
-export const REVIEWS_PREFIX = "shenlong-reviews";
+// Reviews are files in the "product-images" bucket; the folder says which kind they are, so no table is needed.
+// New reviews go to this site's own folders, which the owner's other storefronts never read.
+// The older customer reviews sit in a folder shared with another storefront: they are still shown here,
+// but nothing new is ever written there.
+export const REVIEWS_PREFIX = "onikaze/reviews";
+export const SHARED_REVIEWS_FOLDER = "shenlong-reviews";
 export type ReviewKind = "customer" | "factory";
-export type Review = { name: string; path: string; url: string; kind: ReviewKind; video: boolean; createdAt: string | null };
+export type Review = { name: string; path: string; url: string; kind: ReviewKind; video: boolean; createdAt: string | null; shared: boolean };
 
 export const REVIEW_KINDS: { kind: ReviewKind; title: string; blurb: string }[] = [
   { kind: "customer", title: "Received by customers", blurb: "Photos and messages customers sent us after their parcel arrived." },
@@ -13,15 +16,14 @@ export const REVIEW_KINDS: { kind: ReviewKind; title: string; blurb: string }[] 
 ];
 
 export function reviewFolder(kind: ReviewKind): string {
-  return kind === "factory" ? `${REVIEWS_PREFIX}/factory` : REVIEWS_PREFIX;
+  return `${REVIEWS_PREFIX}/${kind}`;
 }
 
 export function isVideoFile(name: string): boolean {
   return /\.(mp4|webm|mov|m4v)$/i.test(name);
 }
 
-async function listKind(kind: ReviewKind): Promise<Review[]> {
-  const folder = reviewFolder(kind);
+async function listFolder(folder: string, kind: ReviewKind, shared: boolean): Promise<Review[]> {
   const { data, error } = await supabase.storage
     .from("product-images")
     .list(folder, { limit: 500, sortBy: { column: "created_at", order: "desc" } });
@@ -37,13 +39,22 @@ async function listKind(kind: ReviewKind): Promise<Review[]> {
         kind,
         video: isVideoFile(f.name),
         createdAt: f.created_at ?? null,
+        shared,
       };
     });
 }
 
+export function newestReviewsFirst(reviews: Review[]): Review[] {
+  return [...reviews].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
+}
+
 export async function fetchReviews(): Promise<Review[]> {
-  const [customer, factory] = await Promise.all([listKind("customer"), listKind("factory")]);
-  return [...customer, ...factory];
+  const [customer, older, factory] = await Promise.all([
+    listFolder(reviewFolder("customer"), "customer", false),
+    listFolder(SHARED_REVIEWS_FOLDER, "customer", true),
+    listFolder(reviewFolder("factory"), "factory", false),
+  ]);
+  return [...newestReviewsFirst([...customer, ...older]), ...factory];
 }
 
 export const reviewsQuery = () => queryOptions({ queryKey: ["reviews"], queryFn: fetchReviews, staleTime: 5 * 60_000 });

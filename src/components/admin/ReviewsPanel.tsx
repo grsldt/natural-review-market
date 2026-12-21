@@ -31,8 +31,8 @@ export function ReviewsPanel() {
     setBusy(null);
     void qc.invalidateQueries({ queryKey: ["reviews"] });
   };
-  const remove = async (path: string) => {
-    if (!confirm("Delete this review?")) return;
+  const remove = async (path: string, shared: boolean) => {
+    if (!confirm(shared ? "This review is also shown on Shenlong. Delete it from both sites?" : "Delete this review?")) return;
     try {
       await deleteReview(path);
     } catch (e) {
@@ -43,6 +43,7 @@ export function ReviewsPanel() {
 
   return (
     <div className="space-y-12">
+      <p className="rounded-md border border-border bg-card p-3 text-sm">Reviews you add here are shown on this site only. Older ones marked “Also on Shenlong” are shared: deleting one removes it there too.</p>
       <p className="text-sm text-muted-foreground">The two types are shown separately on the home page and on <Link to="/reviews" className="underline">Reviews</Link>. Photos and videos (MP4 works everywhere) are both accepted.</p>
       {REVIEW_KINDS.map(({ kind }) => {
         const items = reviewsOfKind(data, kind);
@@ -60,7 +61,8 @@ export function ReviewsPanel() {
               {items.map((r) => (
                 <div key={r.path} className="relative overflow-hidden rounded-md border border-border bg-card">
                   {r.video ? <video src={r.url} controls preload="metadata" playsInline className="w-full" /> : <img src={r.url} alt="Review" loading="lazy" className="w-full" />}
-                  <button onClick={() => remove(r.path)} aria-label="Delete review" className="absolute right-1 top-1 rounded-sm bg-background p-1.5"><Trash2 className="h-4 w-4 text-destructive" /></button>
+                  {r.shared && <span className="absolute left-1 top-1 rounded-sm bg-background px-1.5 py-0.5 text-[11px] font-medium">Also on Shenlong</span>}
+                  <button onClick={() => remove(r.path, r.shared)} aria-label="Delete review" className="absolute right-1 top-1 rounded-sm bg-background p-1.5"><Trash2 className="h-4 w-4 text-destructive" /></button>
                 </div>
               ))}
             </div>

@@ -2,9 +2,11 @@ import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { supabase } from "./supabase";
 import { GROUPS, groupForCategory } from "./groups";
+import { fetchOwnCatalog, mergeCatalog } from "./own";
 
-export type Brand = { id: string; name: string; slug: string; sort_order: number };
-export type Category = { id: string; brand_id: string; name: string; slug: string; sort_order: number };
+// `own` marks what was added on this site only (see own.ts); everything else is shared with the other storefronts.
+export type Brand = { id: string; name: string; slug: string; sort_order: number; own?: boolean };
+export type Category = { id: string; brand_id: string; name: string; slug: string; sort_order: number; own?: boolean };
 export type ProductImage = { id: string; product_id: string; url: string; sort_order: number };
 export type ProductColor = { id: string; name: string; hex: string | null; sort_order?: number };
 export type ProductSize = { id: string; size: string; sort_order?: number };
@@ -19,7 +21,9 @@ export type Product = {
   currency: string;
   whatsapp_only: boolean;
   sort_order: number;
+  created_at?: string;
   updated_at?: string;
+  own?: boolean;
   images: ProductImage[];
   sizes: ProductSize[];
   colors: ProductColor[];
@@ -98,7 +102,7 @@ function normalize(p: Record<string, unknown>): Product {
   };
 }
 
-export async function fetchAllProducts(): Promise<Product[]> {
+async function fetchSharedProducts(): Promise<Product[]> {
   const pageSize = 1000;
   const out: Product[] = [];
   for (let from = 0; ; from += pageSize) {
@@ -117,18 +121,23 @@ export async function fetchAllProducts(): Promise<Product[]> {
 }
 
 export async function fetchProduct(id: string): Promise<Product | null> {
-  const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("id", id).maybeSingle();
+  const [{ data, error }, own] = await Promise.all([
+    supabase.from("products").select(PRODUCT_SELECT).eq("id", id).maybeSingle(),
+    fetchOwnCatalog(),
+  ]);
+  const mine = own.products.find((p) => p.id === id);
+  if (mine) return { ...mine, own: true };
   if (error) throw error;
   return data ? normalize(data as Record<string, unknown>) : null;
 }
 
-export async function fetchBrands(): Promise<Brand[]> {
+async function fetchSharedBrands(): Promise<Brand[]> {
   const { data, error } = await supabase.from("brands").select("*").order("sort_order").order("name");
   if (error) throw error;
   return (data ?? []) as Brand[];
 }
 
-export async function fetchCategories(): Promise<Category[]> {
+async function fetchSharedCategories(): Promise<Category[]> {
   const { data, error } = await supabase.from("categories").select("*").order("sort_order").order("name");
   if (error) throw error;
   return (data ?? []) as Category[];
@@ -136,12 +145,31 @@ export async function fetchCategories(): Promise<Category[]> {
 
 export type Catalog = { products: Product[]; brands: Brand[]; categories: Category[] };
 
+// Everything this site shows: the shared catalog plus what was added on this site only.
+export async function fetchCatalog(): Promise<Catalog> {
+  const [products, brands, categories, own] = await Promise.all([fetchSharedProducts(), fetchSharedBrands(), fetchSharedCategories(), fetchOwnCatalog()]);
+  return mergeCatalog({ products, brands, categories }, own);
+}
+
+export async function fetchAllProducts(): Promise<Product[]> {
+  return (await fetchCatalog()).products;
+}
+
+export async function fetchBrands(): Promise<Brand[]> {
+  const [brands, own] = await Promise.all([fetchSharedBrands(), fetchOwnCatalog()]);
+  return mergeCatalog({ products: [], brands, categories: [] }, own).brands;
+}
+
+export async function fetchCategories(): Promise<Category[]> {
+  const [categories, own] = await Promise.all([fetchSharedCategories(), fetchOwnCatalog()]);
+  return mergeCatalog({ products: [], brands: [], categories }, own).categories;
+}
+
 export const catalogQuery = () =>
   queryOptions({
     queryKey: ["catalog"],
     queryFn: async (): Promise<Catalog> => {
-      const [products, brands, categories] = await Promise.all([fetchAllProducts(), fetchBrands(), fetchCategories()]);
-      return { products, brands, categories };
+      return fetchCatalog();
     },
     staleTime: 5 * 60_000,
   });
@@ -235,8 +263,9 @@ export const navQuery = () =>
     queryKey: ["nav"],
     queryFn: async (): Promise<NavGroup[]> => {
       try {
-        const [brands, categories, refs] = await Promise.all([fetchBrands(), fetchCategories(), fetchProductRefs()]);
-        return buildNav(brands, categories, refs);
+        const [brands, categories, refs, own] = await Promise.all([fetchSharedBrands(), fetchSharedCategories(), fetchProductRefs(), fetchOwnCatalog()]);
+        const all = mergeCatalog({ products: [], brands, categories }, own);
+        return buildNav(all.brands, all.categories, [...refs, ...all.products]);
       } catch {
         return [];
       }

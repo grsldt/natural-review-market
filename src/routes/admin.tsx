@@ -9,6 +9,7 @@ import { pageMeta } from "@/lib/seo";
 import { useAdmin } from "@/hooks/useAdmin";
 import { ProductEditor } from "@/components/admin/ProductEditor";
 import { ReviewsPanel } from "@/components/admin/ReviewsPanel";
+import { deleteOwnProduct } from "@/lib/own";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: pageMeta("Admin", "Store admin", { noindex: true }) }),
@@ -73,9 +74,18 @@ function ProductsPanel() {
   const list = data.products.filter((p) => (!brand || p.brand_id === brand) && `${p.title} ${brandName.get(p.brand_id) ?? ""}`.toLowerCase().includes(q.toLowerCase()));
 
   const remove = async (p: Product) => {
-    if (!confirm(`Delete "${p.title}"?`)) return;
-    const { error } = await supabase.from("products").delete().eq("id", p.id);
-    if (error) { toast.error(error.message); return; }
+    if (!confirm(p.own ? `Delete "${p.title}"?` : `"${p.title}" is also shown on your other sites. Delete it everywhere?`)) return;
+    if (p.own) {
+      try {
+        await deleteOwnProduct(p);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Delete failed");
+        return;
+      }
+    } else {
+      const { error } = await supabase.from("products").delete().eq("id", p.id);
+      if (error) { toast.error(error.message); return; }
+    }
     toast.success("Deleted");
     refresh();
   };
@@ -90,14 +100,14 @@ function ProductsPanel() {
         </select>
         <button onClick={() => setEditing("new")} className="flex items-center justify-center gap-2 bg-primary px-5 py-3 font-display text-sm text-primary-foreground"><Plus className="h-5 w-5" /> New product</button>
       </div>
-      <p className="mb-3 text-sm text-muted-foreground">{list.length} products</p>
+      <p className="mb-3 text-sm text-muted-foreground">{list.length} products · {list.filter((p) => p.own).length} only on this site. New products you create here never appear on your other sites.</p>
       <div className="divide-y divide-border border border-border">
         {list.slice(0, shown).map((p) => (
           <div key={p.id} className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 p-3 hover:bg-card">
             <div className="h-14 w-14 bg-muted">{p.images[0] && <img src={thumbUrl(p.images[0].url, 120)} alt="" loading="lazy" className="h-full w-full object-cover" />}</div>
             <button onClick={() => setEditing(p)} className="min-w-0 text-left">
               <p className="truncate font-semibold">{p.title}</p>
-              <p className="text-xs text-muted-foreground">{brandName.get(p.brand_id)} · {priceText(p)} · {p.images.length} photos</p>
+              <p className="text-xs text-muted-foreground">{brandName.get(p.brand_id)} · {priceText(p)} · {p.images.length} photos · {p.own ? <strong className="text-foreground">Only this site</strong> : "Shared with other sites"}</p>
             </button>
             <div className="flex gap-2">
               <button onClick={() => setEditing(p)} className="border border-border px-3 py-1.5 text-sm">Edit</button>

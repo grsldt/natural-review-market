@@ -35,6 +35,7 @@ use the editor.
 - The header menu comes from the root route's loader data, not a client query, so server and browser render the same list.
 - Product URLs are `/products/<title-slug>-<uuid>`; the id is parsed from the trailing UUID so titles can change without breaking links.
 - `/sitemap.xml` is a server route built from the live catalog.
-- Reviews are files (images or videos) in the `product-images` bucket; the folder is the type (`shenlong-reviews/` customer, `shenlong-reviews/factory/` factory). Why: two review types without a schema change.
+- Reviews are files (images or videos) in the `product-images` bucket; the folder is the type and uploads go only to this site's folders (`reviewFolder` in `src/lib/reviews.ts`); nothing new is written to the legacy folder shared with another storefront. Why: two review types without a schema change, and new reviews must not show on the other storefronts.
+- Products, brands and categories created from this site's admin are never written to the shared tables: they live in a versioned JSON file in storage (`src/lib/own.ts`) and are merged into the catalog with `mergeCatalog`, flagged `own`. Why: the other storefronts read the shared tables unfiltered and their schema cannot be changed from here.
 - Brand names are tidied for display only with `brandLabel`; stored names and slugs stay untouched.
 - No platform/vendor branding anywhere in source the visitor can reach, comments, meta tags or copy; the site is hosted elsewhere.

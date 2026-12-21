@@ -2,12 +2,23 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Trash2, Upload, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { type Brand, type Category, type Product, defaultSizesFor, slugify, thumbUrl } from "@/lib/catalog";
+import { type Brand, type Category, type Product, brandLabel, defaultSizesFor, slugify, thumbUrl } from "@/lib/catalog";
+import { ownImagePath, saveOwnProduct, updateOwnCatalog } from "@/lib/own";
 
 type Props = { product: Product | null; brands: Brand[]; categories: Category[]; onClose: () => void; onSaved: () => void };
 
+const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
+
 export function ProductEditor({ product, brands, categories, onClose, onSaved }: Props) {
+  // New products, and products created on this site, are saved for this site only.
+  // Products that already existed are shared with the other storefronts and keep saving to the shared catalog.
+  const own = !product || product.own === true;
   const [p, setP] = useState<Product | null>(product);
+  const [extraBrands, setExtraBrands] = useState<Brand[]>([]);
+  const [extraCats, setExtraCats] = useState<Category[]>([]);
+  // A shared product can only point at shared brands and categories.
+  const brandList = [...brands, ...extraBrands.filter((b) => !brands.some((x) => x.id === b.id))].filter((b) => own || !b.own);
+  const catList = [...categories, ...extraCats.filter((c) => !categories.some((x) => x.id === c.id))].filter((c) => own || !c.own);
   const [form, setForm] = useState({
     title: product?.title ?? "",
     description: product?.description ?? "",
@@ -22,8 +33,21 @@ export function ProductEditor({ product, brands, categories, onClose, onSaved }:
   const [newColor, setNewColor] = useState({ name: "", hex: "#000000" });
   const [newCat, setNewCat] = useState("");
   const [newBrand, setNewBrand] = useState("");
-  const cats = categories.filter((c) => c.brand_id === form.brand_id);
+  const cats = catList.filter((c) => c.brand_id === form.brand_id);
   const input = "w-full border border-border bg-transparent px-3 py-2 outline-hidden focus:border-primary";
+
+  // Saves a change to a product that lives on this site only.
+  const keepOwn = async (next: Product): Promise<boolean> => {
+    try {
+      await saveOwnProduct(next);
+    } catch (e) {
+      toast.error(message(e));
+      return false;
+    }
+    setP(next);
+    onSaved();
+    return true;
+  };
 
   const save = async () => {
     if (!form.title.trim() || !form.brand_id || !form.category_id) { toast.error("Title, brand and category are required"); return; }
@@ -38,26 +62,22 @@ export function ProductEditor({ product, brands, categories, onClose, onSaved }:
       category_id: form.category_id,
       updated_at: new Date().toISOString(),
     };
-    if (p) {
-      const { error } = await supabase.from("products").update(row).eq("id", p.id);
+    if (own) {
+      const defaults = p ? [] : defaultSizesFor(catList.find((c) => c.id === form.category_id)?.name);
+      const next: Product = p
+        ? { ...p, ...row }
+        : { ...row, id: crypto.randomUUID(), currency: "USD", sort_order: 0, created_at: row.updated_at, own: true, images: [], colors: [], sizes: defaults.map((size, i) => ({ id: crypto.randomUUID(), size, sort_order: i })) };
+      const ok = await keepOwn(next);
       setBusy(false);
-      if (error) { toast.error(error.message); return; }
-      toast.success("Saved");
-      onSaved();
-    } else {
-      const { data, error } = await supabase.from("products").insert({ ...row, currency: "USD" }).select().single();
-      if (error || !data) { setBusy(false); { toast.error(error?.message ?? "Error"); return; } }
-      const created: Product = { ...(data as Product), images: [], sizes: [], colors: [] };
-      const defaults = defaultSizesFor(categories.find((c) => c.id === form.category_id)?.name);
-      if (defaults.length) {
-        const { data: sz } = await supabase.from("product_sizes").insert(defaults.map((size, i) => ({ product_id: created.id, size, sort_order: i }))).select();
-        created.sizes = (sz ?? []) as Product["sizes"];
-      }
-      setBusy(false);
-      setP(created);
-      toast.success("Product created – now add photos");
-      onSaved();
+      if (ok) toast.success(p ? "Saved" : "Product created – now add photos");
+      return;
     }
+    if (!p) { setBusy(false); return; }
+    const { error } = await supabase.from("products").update(row).eq("id", p.id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Saved");
+    onSaved();
   };
 
   const upload = async (files: FileList | null) => {
@@ -66,32 +86,45 @@ export function ProductEditor({ product, brands, categories, onClose, onSaved }:
     let next = p.images.length;
     const added: Product["images"] = [];
     for (const file of Array.from(files)) {
-      const path = `products/${p.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${(file.name.split(".").pop() || "jpg").toLowerCase()}`;
+      const name = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${(file.name.split(".").pop() || "jpg").toLowerCase()}`;
+      const path = own ? ownImagePath(p.id, name) : `products/${p.id}/${name}`;
       const { error } = await supabase.storage.from("product-images").upload(path, file);
       if (error) { toast.error(error.message); continue; }
-      const { data } = await supabase.from("product_images").insert({ product_id: p.id, url: `storage://${path}`, sort_order: next++ }).select().single();
-      if (data) added.push(data as Product["images"][number]);
+      if (own) {
+        added.push({ id: crypto.randomUUID(), product_id: p.id, url: `storage://${path}`, sort_order: next++ });
+      } else {
+        const { data } = await supabase.from("product_images").insert({ product_id: p.id, url: `storage://${path}`, sort_order: next++ }).select().single();
+        if (data) added.push(data as Product["images"][number]);
+      }
     }
-    setP({ ...p, images: [...p.images, ...added] });
+    const withPhotos = { ...p, images: [...p.images, ...added] };
+    if (own) await keepOwn(withPhotos);
+    else { setP(withPhotos); onSaved(); }
     setBusy(false);
-    onSaved();
   };
 
   const delImage = async (id: string) => {
     if (!p) return;
+    const next = { ...p, images: p.images.filter((i) => i.id !== id) };
+    if (own) { await keepOwn(next); return; }
     await supabase.from("product_images").delete().eq("id", id);
-    setP({ ...p, images: p.images.filter((i) => i.id !== id) });
+    setP(next);
     onSaved();
   };
   const makeCover = async (id: string) => {
     if (!p) return;
-    const imgs = [...p.images].sort((a, b) => (a.id === id ? -1 : b.id === id ? 1 : 0));
-    await Promise.all(imgs.map((im, i) => supabase.from("product_images").update({ sort_order: i }).eq("id", im.id)));
+    const imgs = [...p.images].sort((a, b) => (a.id === id ? -1 : b.id === id ? 1 : 0)).map((im, i) => ({ ...im, sort_order: i }));
+    if (own) { await keepOwn({ ...p, images: imgs }); return; }
+    await Promise.all(imgs.map((im) => supabase.from("product_images").update({ sort_order: im.sort_order }).eq("id", im.id)));
     setP({ ...p, images: imgs });
     onSaved();
   };
   const addSize = async () => {
     if (!p || !newSize.trim()) return;
+    if (own) {
+      if (await keepOwn({ ...p, sizes: [...p.sizes, { id: crypto.randomUUID(), size: newSize.trim(), sort_order: p.sizes.length }] })) setNewSize("");
+      return;
+    }
     const { data } = await supabase.from("product_sizes").insert({ product_id: p.id, size: newSize.trim(), sort_order: p.sizes.length }).select().single();
     if (data) setP({ ...p, sizes: [...p.sizes, data as Product["sizes"][number]] });
     setNewSize("");
@@ -99,12 +132,18 @@ export function ProductEditor({ product, brands, categories, onClose, onSaved }:
   };
   const delSize = async (id: string) => {
     if (!p) return;
+    const next = { ...p, sizes: p.sizes.filter((s) => s.id !== id) };
+    if (own) { await keepOwn(next); return; }
     await supabase.from("product_sizes").delete().eq("id", id);
-    setP({ ...p, sizes: p.sizes.filter((s) => s.id !== id) });
+    setP(next);
     onSaved();
   };
   const addColor = async () => {
     if (!p || !newColor.name.trim()) return;
+    if (own) {
+      if (await keepOwn({ ...p, colors: [...p.colors, { id: crypto.randomUUID(), name: newColor.name.trim(), hex: newColor.hex, sort_order: p.colors.length }] })) setNewColor({ name: "", hex: "#000000" });
+      return;
+    }
     const { data } = await supabase.from("product_colors").insert({ product_id: p.id, name: newColor.name.trim(), hex: newColor.hex, sort_order: p.colors.length }).select().single();
     if (data) setP({ ...p, colors: [...p.colors, data as Product["colors"][number]] });
     setNewColor({ name: "", hex: "#000000" });
@@ -112,23 +151,51 @@ export function ProductEditor({ product, brands, categories, onClose, onSaved }:
   };
   const delColor = async (id: string) => {
     if (!p) return;
+    const next = { ...p, colors: p.colors.filter((c) => c.id !== id) };
+    if (own) { await keepOwn(next); return; }
     await supabase.from("product_colors").delete().eq("id", id);
-    setP({ ...p, colors: p.colors.filter((c) => c.id !== id) });
+    setP(next);
     onSaved();
   };
   const addCategory = async () => {
-    if (!newCat.trim() || !form.brand_id) return;
-    const { data, error } = await supabase.from("categories").insert({ brand_id: form.brand_id, name: newCat.trim(), slug: slugify(newCat) }).select().single();
-    if (error) { toast.error(error.message); return; }
-    setForm({ ...form, category_id: (data as Category).id });
+    const name = newCat.trim();
+    if (!name || !form.brand_id) return;
+    const existing = cats.find((c) => c.slug === slugify(name));
+    if (existing) { setForm({ ...form, category_id: existing.id }); setNewCat(""); return; }
+    if (own) {
+      const created: Category = { id: crypto.randomUUID(), brand_id: form.brand_id, name, slug: slugify(name), sort_order: 0, own: true };
+      try {
+        await updateOwnCatalog((c) => ({ ...c, categories: [...c.categories, created] }));
+      } catch (e) { toast.error(message(e)); return; }
+      setExtraCats((list) => [...list, created]);
+      setForm({ ...form, category_id: created.id });
+    } else {
+      const { data, error } = await supabase.from("categories").insert({ brand_id: form.brand_id, name, slug: slugify(name) }).select().single();
+      if (error) { toast.error(error.message); return; }
+      setExtraCats((list) => [...list, data as Category]);
+      setForm({ ...form, category_id: (data as Category).id });
+    }
     setNewCat("");
     onSaved();
   };
   const addBrand = async () => {
-    if (!newBrand.trim()) return;
-    const { data, error } = await supabase.from("brands").insert({ name: newBrand.trim(), slug: slugify(newBrand) }).select().single();
-    if (error) { toast.error(error.message); return; }
-    setForm({ ...form, brand_id: (data as Brand).id, category_id: "" });
+    const name = newBrand.trim();
+    if (!name) return;
+    const existing = brandList.find((b) => b.slug === slugify(name));
+    if (existing) { setForm({ ...form, brand_id: existing.id, category_id: "" }); setNewBrand(""); return; }
+    if (own) {
+      const created: Brand = { id: crypto.randomUUID(), name, slug: slugify(name), sort_order: 0, own: true };
+      try {
+        await updateOwnCatalog((c) => ({ ...c, brands: [...c.brands, created] }));
+      } catch (e) { toast.error(message(e)); return; }
+      setExtraBrands((list) => [...list, created]);
+      setForm({ ...form, brand_id: created.id, category_id: "" });
+    } else {
+      const { data, error } = await supabase.from("brands").insert({ name, slug: slugify(name) }).select().single();
+      if (error) { toast.error(error.message); return; }
+      setExtraBrands((list) => [...list, data as Brand]);
+      setForm({ ...form, brand_id: (data as Brand).id, category_id: "" });
+    }
     setNewBrand("");
     onSaved();
   };
@@ -140,12 +207,15 @@ export function ProductEditor({ product, brands, categories, onClose, onSaved }:
           <h2 className="font-display text-2xl">{p ? "Edit product" : "New product"}</h2>
           <button onClick={onClose} aria-label="Close"><X /></button>
         </div>
+        <p className="mb-5 rounded-md border border-border bg-background p-3 text-sm">
+          {own ? "This product is shown on this site only. It never appears on your other sites." : "This product already existed and is shared: changes here also show on your other sites."}
+        </p>
         <div className="space-y-4">
           <label className="block text-sm font-semibold">Title<input className={input} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm font-semibold">Brand
               <select className={input + " bg-card"} value={form.brand_id} onChange={(e) => setForm({ ...form, brand_id: e.target.value, category_id: "" })}>
-                {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                {brandList.map((b) => <option key={b.id} value={b.id}>{brandLabel(b.name)}{own && b.own ? " (this site)" : ""}</option>)}
               </select>
             </label>
             <label className="block text-sm font-semibold">Category

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, BadgeCheck, Camera, Plane, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, Camera, ChevronDown, Plane, ShieldCheck } from "lucide-react";
 import { buildNav, catalogQuery } from "@/lib/catalog";
 import { REVIEW_KINDS, reviewsOfKind, reviewsQuery } from "@/lib/reviews";
 import { pageMeta } from "@/lib/seo";
@@ -85,24 +85,30 @@ function Home() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-14">
-        <div className="mb-6 flex items-end justify-between gap-4">
+        <div className="mb-2 flex items-end justify-between gap-4">
           <h2 className="font-display text-2xl md:text-3xl">Shop by category</h2>
           <Link to="/brands" className="text-sm font-semibold underline underline-offset-4">All brands</Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <p className="mb-3 text-sm text-muted-foreground">Tap a category to see its brands.</p>
+        <div className="grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {nav.map((g) => (
-            <div key={g.slug} className="rounded-md border border-border bg-card p-5">
-              <Link to="/collections/$type" params={{ type: g.slug }} className="flex items-baseline justify-between gap-3 hover:underline">
-                <span className="font-display text-xl">{g.name}</span>
-                <span className="shrink-0 text-sm text-muted-foreground">{g.count} items</span>
-              </Link>
-              <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                {g.brands.slice(0, 10).map((b) => (
-                  <li key={b.slug}><Link to="/collections/$type" params={{ type: g.slug }} search={{ brand: b.slug }} className="hover:text-foreground hover:underline">{b.name}</Link></li>
-                ))}
-                {g.brands.length > 10 && <li><Link to="/collections/$type" params={{ type: g.slug }} className="font-medium text-foreground underline">+{g.brands.length - 10} more</Link></li>}
-              </ul>
-            </div>
+            <details key={g.slug} className="group rounded-md border border-border bg-card">
+              <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                <span className="truncate font-display text-lg">{g.name}</span>
+                <span className="text-sm text-muted-foreground">{g.count} items</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-180" aria-hidden />
+              </summary>
+              <div className="border-t border-border px-4 pb-4 pt-3">
+                <Link to="/collections/$type" params={{ type: g.slug }} className="block py-1.5 text-sm font-semibold underline underline-offset-4">See all {g.name.toLowerCase()}</Link>
+                <ul className="mt-1 grid grid-cols-2 gap-x-4 text-sm">
+                  {g.brands.map((b) => (
+                    <li key={b.slug} className="min-w-0">
+                      <Link to="/collections/$type" params={{ type: g.slug }} search={{ brand: b.slug }} className="block truncate py-1.5 text-muted-foreground hover:text-foreground hover:underline">{b.name}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
           ))}
         </div>
       </section>
